@@ -1,27 +1,11 @@
-# Bound Sandbox 3D Simulation
+# Bound Sandbox Demo
 
-Interactive Three.js diorama of Bound's testing sandbox:
-
-agent → MCP proxy → Bound engine → step-up / fake PSP → evidence
-
-Drag to orbit, scroll to zoom, run scenarios and watch a glowing packet travel the stack.
+Investor / client demo of Bound’s testing sandbox.
 
 Live: https://medmxlabs.github.io/bound-sandbox-sim/
 
-## Local
-
-Serve the folder (ES modules + import map need HTTP):
+Full-bleed Three.js stage with floating controls. Shows agent → MCP proxy → Bound engine → step-up / fake PSP, with honesty rules (no live rail, `bnd_test_` only, SANDBOX gate ceiling).
 
 ```bash
 npx --yes serve .
 ```
-
-## Stack
-
-- Three.js r170 (CDN import map)
-- OrbitControls + CSS2D labels
-- Static only - GitHub Pages friendly
-
-## Scenarios
-
-JRN-01, BND-01, BND-02, CON-01, CHAOS-DB, IDN-08

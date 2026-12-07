@@ -3,9 +3,9 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 
 const COLORS = {
-  bg: 0x070908,
-  floor: 0x0c100e,
-  grid: 0x1a2420,
+  bg: 0x0a0c0b,
+  floor: 0x101412,
+  grid: 0x1c2622,
   teal: 0x3dd6c6,
   amber: 0xf0b429,
   rose: 0xff6b6b,
@@ -99,20 +99,20 @@ export class SandboxScene {
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.Fog(COLORS.bg, 16, 38);
 
-    this.camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
-    this.camera.position.set(9.8, 8.2, 11.2);
+    this.camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
+    this.camera.position.set(10.2, 7.6, 12.4);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = !this.reduced;
     this.controls.dampingFactor = 0.06;
-    this.controls.minDistance = 6;
-    this.controls.maxDistance = 24;
-    this.controls.maxPolarAngle = Math.PI * 0.46;
-    this.controls.target.set(0.6, 1.1, 0.5);
+    this.controls.minDistance = 7;
+    this.controls.maxDistance = 22;
+    this.controls.maxPolarAngle = Math.PI * 0.45;
+    this.controls.target.set(0.2, 1.15, 0.4);
     this.controls.update();
 
-    this.scene.add(new THREE.AmbientLight(0x8fb8a8, 0.55));
-    const key = new THREE.DirectionalLight(0xe8fff6, 1.2);
+    this.scene.add(new THREE.AmbientLight(0xb8cfc4, 0.48));
+    const key = new THREE.DirectionalLight(0xf2fff8, 1.15);
     key.position.set(8, 14, 6);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
@@ -123,10 +123,12 @@ export class SandboxScene {
     key.shadow.camera.top = 14;
     key.shadow.camera.bottom = -14;
     this.scene.add(key);
-    const fill = new THREE.DirectionalLight(0x3dd6c6, 0.4);
+    const fill = new THREE.DirectionalLight(0x3dceb8, 0.35);
     fill.position.set(-10, 6, -4);
     this.scene.add(fill);
-    this.scene.add(new THREE.PointLight(0xf0b429, 0.55, 30).translateY(5).translateZ(6));
+    const rim = new THREE.PointLight(0xf0b429, 0.4, 28);
+    rim.position.set(0, 5.5, 5.5);
+    this.scene.add(rim);
 
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2(2, 2);
@@ -134,8 +136,8 @@ export class SandboxScene {
       const r = this.renderer.domElement.getBoundingClientRect();
       this.pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
       this.pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
-      this._hoverX = e.clientX - r.left;
-      this._hoverY = e.clientY - r.top;
+      this._hoverX = e.clientX;
+      this._hoverY = e.clientY;
     });
 
     if (typeof ResizeObserver !== "undefined") {
@@ -954,8 +956,8 @@ export class SandboxScene {
   }
 
   resetCamera() {
-    this.camera.position.set(9.8, 8.2, 11.2);
-    this.controls.target.set(0.6, 1.1, 0.5);
+    this.camera.position.set(10.2, 7.6, 12.4);
+    this.controls.target.set(0.2, 1.15, 0.4);
     this.controls.update();
   }
 

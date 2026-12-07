@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bound Sandbox · MedMx Labs</title>
-  <meta name="description" content="Interactive 3D simulation of Bound's testing sandbox." />
-  <meta name="theme-color" content="#090b0a" />
+  <title>Bound · Sandbox Demo</title>
+  <meta name="description" content="Investor demo: Bound testing sandbox - agent payments checked before money moves. No live rail." />
+  <meta name="theme-color" content="#0a0c0b" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=10" />
   <script type="importmap">
   {
     "imports": {
@@ -20,90 +20,79 @@
   </script>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-name">BOUND</span>
-        <span class="brand-sep" aria-hidden="true"></span>
-        <span class="brand-sub">Sandbox simulation</span>
+  <div id="viewport" aria-label="Bound sandbox 3D stage"></div>
+  <div class="veil" aria-hidden="true"></div>
+
+  <div class="shell">
+    <header class="nav">
+      <div class="nav-brand">
+        <span class="mark" aria-hidden="true"></span>
+        <div>
+          <p class="logo">BOUND</p>
+          <p class="logo-sub">Intent integrity for AI-agent payments</p>
+        </div>
       </div>
-      <div class="topbar-meta">
-        <span class="pill live" id="envPill">sandbox</span>
-        <span class="pill" id="clockPill">clock frozen</span>
-        <span class="pill" id="fpsPill">— fps</span>
+      <div class="nav-right">
+        <span class="chip ok">Test mode · no live money</span>
+        <span class="chip" id="fpsPill">— fps</span>
       </div>
     </header>
 
-    <aside class="rail" aria-label="Controls">
-      <div class="rail-block">
-        <p class="kicker">MedMx Labs</p>
-        <h1>How the sandbox decides</h1>
-        <p class="lede">Run a case and watch the packet move through agent, proxy, engine, step-up, and fake PSP.</p>
+    <section class="intro">
+      <p class="eyebrow">MedMx Labs · client & investor demo</p>
+      <h1>Watch Bound decide before money moves</h1>
+      <p class="sub">
+        An AI agent tries to pay. Bound’s sandbox checks the human-signed intent and returns
+        <em>ALLOW</em>, <em>STEP_UP</em>, or <em>DENY</em> - with a fake PSP, never a live rail.
+      </p>
+    </section>
+
+    <aside class="panel control" aria-label="Demo controls">
+      <p class="panel-label">Pick a demo case</p>
+      <div class="cases" id="caseList" role="listbox" aria-label="Scenarios"></div>
+
+      <div class="run-row">
+        <button type="button" class="run" id="runBtn">Play simulation</button>
+        <button type="button" class="ghost" id="stepBtn">Step</button>
+        <button type="button" class="ghost" id="resetBtn">Reset</button>
       </div>
 
-      <div class="rail-block">
-        <label class="field">
-          <span class="field-label">Scenario</span>
-          <select id="scenarioSelect"></select>
-        </label>
-
-        <label class="field">
-          <span class="field-label">Speed <em id="speedValue">1.0×</em></span>
-          <input type="range" id="speedRange" min="0.5" max="2.5" step="0.25" value="1" />
-        </label>
-
-        <div class="actions">
-          <button type="button" class="btn primary" id="runBtn">Run</button>
-          <button type="button" class="btn" id="stepBtn">Step</button>
-          <button type="button" class="btn" id="resetBtn">Reset</button>
-          <button type="button" class="btn" id="camBtn" title="Reset camera" aria-label="Reset camera">Cam</button>
-        </div>
-      </div>
-
-      <div class="rail-block metrics" aria-live="polite">
-        <div class="metric">
-          <span>Verdict</span>
-          <strong id="verdictStat">—</strong>
-        </div>
-        <div class="metric">
-          <span>PSP</span>
-          <strong id="pspStat" class="tabular">0</strong>
-        </div>
-        <div class="metric">
-          <span>Gate</span>
-          <strong id="gateStat">SANDBOX</strong>
-        </div>
-      </div>
-
-      <div class="rail-block brief-wrap">
-        <div class="brief-head">
-          <span class="field-label">Brief</span>
-          <code id="caseId">—</code>
-        </div>
-        <div class="brief" id="brief"></div>
-        <div class="layers" id="layers" aria-label="Engine layers"></div>
-      </div>
+      <label class="speed">
+        <span>Speed <strong id="speedValue">1.0×</strong></span>
+        <input type="range" id="speedRange" min="0.5" max="2.5" step="0.25" value="1" />
+      </label>
     </aside>
 
-    <main class="stage" aria-label="3D sandbox stage">
-      <div class="stage-frame">
-        <div class="stage-hint">Drag to orbit · scroll to zoom</div>
-        <div id="viewport"></div>
-        <div id="tooltip" class="tooltip" hidden></div>
-      </div>
-    </main>
+    <aside class="panel readout" aria-live="polite">
+      <p class="panel-label">Live result</p>
+      <p class="verdict" id="verdictStat">Ready</p>
+      <dl class="meta">
+        <div><dt>Case</dt><dd id="caseId">—</dd></div>
+        <div><dt>Expected</dt><dd id="expectedStat">—</dd></div>
+        <div><dt>PSP calls</dt><dd id="pspStat">0</dd></div>
+        <div><dt>Gate ceiling</dt><dd id="gateStat">SANDBOX</dd></div>
+      </dl>
+      <p class="summary" id="briefText">Select a case and press Play.</p>
+      <div class="layers" id="layers"></div>
+    </aside>
 
-    <section class="console" aria-label="Event stream">
-      <div class="console-head">
-        <h2>Event stream</h2>
-        <span id="logCount">0 events</span>
+    <footer class="ticker">
+      <div class="ticker-head">
+        <span>Activity</span>
+        <span id="logCount">0</span>
+        <button type="button" class="ghost tiny" id="camBtn">Reset camera</button>
       </div>
-      <ol class="log" id="eventLog" aria-live="polite"></ol>
-    </section>
+      <ol class="log" id="eventLog"></ol>
+      <p class="trust">
+        Fake Razorpay only · <code>bnd_test_</code> keys · sandbox never marks FULL · environment=sandbox
+      </p>
+    </footer>
   </div>
 
-  <script type="module" src="scene3d.js?v=7"></script>
-  <script type="module" src="app.js?v=7"></script>
+  <div id="tooltip" class="tooltip" hidden></div>
+  <select id="scenarioSelect" hidden aria-hidden="true"></select>
+
+  <script type="module" src="scene3d.js?v=10"></script>
+  <script type="module" src="app.js?v=10"></script>
 </body>
 </html>
