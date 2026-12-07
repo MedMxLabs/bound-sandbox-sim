@@ -3,127 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bound Sandbox Simulation · MedMx Labs</title>
-  <meta name="description" content="Interactive simulation of Bound's testing sandbox: agent → MCP proxy → policy engine → fake PSP, with step-up, chaos, and gate honesty." />
-  <meta name="theme-color" content="#0b1210" />
+  <title>Bound Sandbox 3D Simulation · MedMx Labs</title>
+  <meta name="description" content="3D interactive simulation of Bound's testing sandbox: agent, MCP proxy, layered engine, step-up, and fake PSP." />
+  <meta name="theme-color" content="#07110e" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
 <body>
-  <div class="atmosphere" aria-hidden="true"></div>
+  <div id="viewport" aria-label="3D sandbox stage"></div>
+  <div class="vignette" aria-hidden="true"></div>
 
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <div>
-        <p class="brand-name">Bound</p>
-        <p class="brand-sub">sandbox simulation</p>
+  <div class="hud">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <p class="brand-name">BOUND</p>
+          <p class="brand-sub">sandbox · 3d simulation</p>
+        </div>
       </div>
-    </div>
-    <div class="topbar-meta">
-      <span class="pill" id="envPill">environment=sandbox</span>
-      <span class="pill muted" id="clockPill">clock frozen</span>
-    </div>
-  </header>
+      <div class="topbar-meta">
+        <span class="pill" id="envPill">environment=sandbox</span>
+        <span class="pill muted" id="clockPill">clock frozen</span>
+        <span class="pill muted" id="fpsPill">60 fps</span>
+      </div>
+    </header>
 
-  <main>
-    <section class="hero" aria-labelledby="heroTitle">
-      <p class="eyebrow">MedMx Labs · test design made visible</p>
-      <h1 id="heroTitle">How the Bound sandbox works</h1>
+    <section class="hero">
+      <p class="eyebrow">MedMx Labs · live architecture model</p>
+      <h1>Watch the sandbox decide</h1>
       <p class="lede">
-        Watch a scripted agent hit the packaged MCP proxy, Bound's layered engine, step-up channels,
-        and a counting fake PSP - with no live money and no production keys.
+        Drag to orbit. Run a scenario and follow the glowing packet through proxy, engine, step-up, and fake PSP.
       </p>
       <div class="hero-actions">
         <button type="button" class="btn primary" id="runBtn">Run scenario</button>
         <button type="button" class="btn ghost" id="stepBtn">Step once</button>
         <button type="button" class="btn ghost" id="resetBtn">Reset</button>
+        <button type="button" class="btn ghost" id="camBtn" aria-label="Reset camera">Reset camera</button>
       </div>
     </section>
 
-    <section class="controls" aria-label="Scenario controls">
-      <label class="field">
+    <section class="dock" aria-label="Scenario controls">
+      <label class="field grow">
         <span>Scenario</span>
         <select id="scenarioSelect"></select>
       </label>
       <label class="field">
         <span>Speed</span>
-        <input type="range" id="speedRange" min="0.4" max="2.4" step="0.2" value="1" />
+        <input type="range" id="speedRange" min="0.5" max="2.5" step="0.25" value="1" />
       </label>
       <div class="stats" aria-live="polite">
         <div><span class="stat-label">Verdict</span><strong id="verdictStat">—</strong></div>
-        <div><span class="stat-label">PSP dispatches</span><strong id="pspStat" class="tabular">0</strong></div>
-        <div><span class="stat-label">Gate ceiling</span><strong id="gateStat">SANDBOX</strong></div>
+        <div><span class="stat-label">PSP</span><strong id="pspStat" class="tabular">0</strong></div>
+        <div><span class="stat-label">Gate</span><strong id="gateStat">SANDBOX</strong></div>
       </div>
     </section>
 
-    <section class="stage" aria-label="Architecture stage">
-      <svg class="wires" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <defs>
-          <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#3dd6c6" stop-opacity="0" />
-            <stop offset="50%" stop-color="#3dd6c6" stop-opacity="1" />
-            <stop offset="100%" stop-color="#f0b429" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-        <path id="wire1" class="wire" d="M140 90 C220 90, 220 90, 300 90" />
-        <path id="wire2" class="wire" d="M460 90 C540 90, 540 90, 620 90" />
-        <path id="wire3" class="wire" d="M780 90 C860 90, 860 210, 620 210" />
-        <path id="wire4" class="wire" d="M460 210 C540 210, 540 210, 620 210" />
-        <path id="wire5" class="wire" d="M780 210 C900 210, 980 210, 1060 210" />
-        <path id="wire6" class="wire" d="M700 140 C700 160, 700 180, 700 200" />
-        <circle id="packet" class="packet" r="6" cx="140" cy="90" />
-      </svg>
-
-      <div class="nodes">
-        <article class="node" data-node="agent">
-          <h3>Agent simulator</h3>
-          <p>scripted · LLM · adversarial</p>
-          <code>tools/call</code>
-        </article>
-        <article class="node" data-node="proxy">
-          <h3>MCP proxy</h3>
-          <p>same image as production</p>
-          <code>fail-closed</code>
-        </article>
-        <article class="node" data-node="api">
-          <h3>Bound API + engine</h3>
-          <p>R00–R17 layered decide</p>
-          <code>POST /v1/check</code>
-        </article>
-        <article class="node" data-node="stepup">
-          <h3>Step-up simulator</h3>
-          <p>WhatsApp · voice IVR</p>
-          <code>approve | deny | timeout</code>
-        </article>
-        <article class="node" data-node="psp">
-          <h3>Fake Razorpay / X</h3>
-          <p>counting PSP · outcome modes</p>
-          <code>create_payment</code>
-        </article>
-        <article class="node" data-node="evidence">
-          <h3>Evidence verifier</h3>
-          <p>bound verify · pinned keys</p>
-          <code>environment=sandbox</code>
-        </article>
-        <article class="node side" data-node="clock">
-          <h3>Controllable clock</h3>
-          <p>freeze · advance · skew</p>
-        </article>
-        <article class="node side" data-node="chaos">
-          <h3>Fault injector</h3>
-          <p>Toxiproxy · kill points</p>
-        </article>
-        <article class="node side" data-node="keys">
-          <h3>Key gate</h3>
-          <p>bnd_test_ only · IDN-08</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="lower">
+    <section class="panels">
       <div class="panel log-panel">
         <div class="panel-head">
           <h2>Event stream</h2>
@@ -131,49 +77,33 @@
         </div>
         <ol class="log" id="eventLog" aria-live="polite"></ol>
       </div>
-
       <div class="panel detail-panel">
         <div class="panel-head">
           <h2>Scenario brief</h2>
           <span id="caseId">—</span>
         </div>
-        <div class="brief" id="brief">
-          <p>Pick a scenario and run it to see packets move through the sandbox.</p>
-        </div>
+        <div class="brief" id="brief"></div>
         <div class="layers" id="layers" aria-label="Engine layers"></div>
         <div class="honesty">
           <h3>Honesty rules</h3>
           <ul>
-            <li>Fake PSP is the default. No live rail credentials.</li>
-            <li>Sandbox max gate is <strong>SANDBOX</strong>. Never marks <strong>FULL</strong>.</li>
-            <li>Only <code>bnd_test_</code> keys; <code>bnd_live_</code> is rejected and alerts.</li>
-            <li>Every decision tags <code>environment=sandbox</code>.</li>
+            <li>Fake PSP default. No live rail credentials.</li>
+            <li>Sandbox max is <strong>SANDBOX</strong>. Never <strong>FULL</strong>.</li>
+            <li>Only <code>bnd_test_</code> keys. <code>bnd_live_</code> alerts IDN-08.</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <section class="catalogue" aria-labelledby="catTitle">
-      <div class="panel-head">
-        <h2 id="catTitle">What the harness covers</h2>
-        <span>316 edge cases · 25 categories</span>
-      </div>
-      <div class="cat-grid">
-        <article><strong>Unit + algebra</strong><span>Rules, contracts, Hypothesis</span></article>
-        <article><strong>Journeys J01–J08</strong><span>Proxy · SDK · step-up · fake PSP</span></article>
-        <article><strong>Concurrency</strong><span>Barrier races on Postgres CAS</span></article>
-        <article><strong>Chaos</strong><span>Fail-closed, 0 dispatch on failure</span></article>
-        <article><strong>Perf</strong><span>p95 &lt; 50ms @ 50 rps /v1/check</span></article>
-        <article><strong>Evidence</strong><span>Golden packs · tamper helpers</span></article>
-      </div>
-    </section>
-  </main>
+    <footer>
+      <p>3D teaching model of Bound's testing sandbox. Not a live harness.</p>
+      <p><a href="https://github.com/MedMxLabs/bound-sandbox-sim">Source</a> · drag orbit · scroll zoom</p>
+    </footer>
+  </div>
 
-  <footer>
-    <p>Interactive model of Bound's testing sandbox for teaching and demos. Not a live harness.</p>
-    <p><a href="https://github.com/MedMxLabs">MedMx Labs</a> · static GitHub Pages build</p>
-  </footer>
+  <div id="tooltip" class="tooltip" hidden></div>
 
-  <script src="app.js"></script>
+  <script type="module" src="scene3d.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

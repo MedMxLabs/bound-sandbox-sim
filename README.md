@@ -1,28 +1,27 @@
-# Bound Sandbox Simulation
+# Bound Sandbox 3D Simulation
 
-Interactive static demo of how Bound's testing sandbox works:
+Interactive Three.js diorama of Bound's testing sandbox:
 
-agent simulator → packaged MCP proxy → Bound API / layered engine → step-up simulator → fake Razorpay PSP, plus controllable clock, fault injection, and key gate honesty rules.
+agent → MCP proxy → Bound engine → step-up / fake PSP → evidence
 
-Live on GitHub Pages after deploy. No backend. No secrets. Not a real harness run.
+Drag to orbit, scroll to zoom, run scenarios and watch a glowing packet travel the stack.
+
+Live: https://medmxlabs.github.io/bound-sandbox-sim/
 
 ## Local
 
-Open `index.html` in a browser, or:
+Serve the folder (ES modules + import map need HTTP):
 
 ```bash
 npx --yes serve .
 ```
 
+## Stack
+
+- Three.js r170 (CDN import map)
+- OrbitControls + CSS2D labels
+- Static only - GitHub Pages friendly
+
 ## Scenarios
 
-- **JRN-01** happy path ALLOW
-- **BND-01** amount drift → STEP_UP
-- **BND-02** over cap → DENY (0 PSP)
-- **CON-01** 20-way concurrency race
-- **CHAOS-DB** Postgres down fail-closed
-- **IDN-08** `bnd_live_` rejected
-
-## Relation to the real harness
-
-The executable module lives in `bound-sandbox/` (`bound-sbx` CLI, catalogue, compose stack). This page is a teaching / demo model of that architecture.
+JRN-01, BND-01, BND-02, CON-01, CHAOS-DB, IDN-08
