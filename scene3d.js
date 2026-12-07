@@ -117,9 +117,14 @@ export class SandboxScene {
       const r = this.renderer.domElement.getBoundingClientRect();
       this.pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
       this.pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
-      this._hoverX = e.clientX;
-      this._hoverY = e.clientY;
+      this._hoverX = e.clientX - r.left;
+      this._hoverY = e.clientY - r.top;
     });
+
+    if (typeof ResizeObserver !== "undefined") {
+      this._ro = new ResizeObserver(() => this._resize());
+      this._ro.observe(this.container);
+    }
   }
 
   _buildWorld() {
@@ -363,7 +368,7 @@ export class SandboxScene {
     if (tip) {
       tip.hidden = false;
       tip.textContent = NODES[id]?.label || id;
-      tip.style.transform = `translate(${this._hoverX + 14}px, ${this._hoverY + 14}px)`;
+      tip.style.transform = `translate(${(this._hoverX || 0) + 14}px, ${(this._hoverY || 0) + 14}px)`;
     }
     if (this.onNodeHover) this.onNodeHover(id);
   }
