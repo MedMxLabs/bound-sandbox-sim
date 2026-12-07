@@ -99,16 +99,16 @@ export class SandboxScene {
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.Fog(COLORS.bg, 16, 38);
 
-    this.camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
-    this.camera.position.set(12.4, 10.6, 13.8);
+    this.camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
+    this.camera.position.set(9.8, 8.2, 11.2);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = !this.reduced;
     this.controls.dampingFactor = 0.06;
-    this.controls.minDistance = 8;
-    this.controls.maxDistance = 28;
+    this.controls.minDistance = 6;
+    this.controls.maxDistance = 24;
     this.controls.maxPolarAngle = Math.PI * 0.46;
-    this.controls.target.set(1.2, 1.2, 0.6);
+    this.controls.target.set(0.6, 1.1, 0.5);
     this.controls.update();
 
     this.scene.add(new THREE.AmbientLight(0x8fb8a8, 0.55));
@@ -954,8 +954,8 @@ export class SandboxScene {
   }
 
   resetCamera() {
-    this.camera.position.set(12.4, 10.6, 13.8);
-    this.controls.target.set(1.2, 1.2, 0.6);
+    this.camera.position.set(9.8, 8.2, 11.2);
+    this.controls.target.set(0.6, 1.1, 0.5);
     this.controls.update();
   }
 
