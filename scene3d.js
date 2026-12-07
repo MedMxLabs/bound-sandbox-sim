@@ -79,8 +79,8 @@ export class SandboxScene {
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.Fog(COLORS.bg, 18, 42);
 
-    this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
-    this.camera.position.set(10.5, 9.5, 12.5);
+    this.camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+    this.camera.position.set(11.8, 10.2, 13.2);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = !this.reduced;
@@ -88,7 +88,7 @@ export class SandboxScene {
     this.controls.minDistance = 8;
     this.controls.maxDistance = 28;
     this.controls.maxPolarAngle = Math.PI * 0.46;
-    this.controls.target.set(0.4, 0.8, 0.4);
+    this.controls.target.set(1.2, 1.0, 0.6);
     this.controls.update();
 
     const amb = new THREE.AmbientLight(0x8fb8a8, 0.55);
@@ -271,17 +271,21 @@ export class SandboxScene {
     const start = new THREE.Vector3(a[0], ha * 0.65, a[2]);
     const end = new THREE.Vector3(b[0], hb * 0.65, b[2]);
     const mid = start.clone().lerp(end, 0.5);
-    mid.y += 1.2;
+    mid.y += 1.4;
     const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
-    const pts = curve.getPoints(40);
-    const geo = new THREE.BufferGeometry().setFromPoints(pts);
-    const mat = new THREE.LineBasicMaterial({
-      color: 0x3dd6c6,
-      transparent: true,
-      opacity: 0.28,
-    });
-    const line = new THREE.Line(geo, mat);
-    return { line, curve, mat };
+    const tube = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 48, 0.035, 8, false),
+      new THREE.MeshStandardMaterial({
+        color: 0x3dd6c6,
+        emissive: 0x3dd6c6,
+        emissiveIntensity: 0.18,
+        transparent: true,
+        opacity: 0.42,
+        roughness: 0.35,
+        metalness: 0.4,
+      })
+    );
+    return { line: tube, curve, mat: tube.material };
   }
 
   _resize() {
@@ -365,8 +369,8 @@ export class SandboxScene {
   }
 
   resetCamera() {
-    this.camera.position.set(10.5, 9.5, 12.5);
-    this.controls.target.set(0.4, 0.8, 0.4);
+    this.camera.position.set(11.8, 10.2, 13.2);
+    this.controls.target.set(1.2, 1.0, 0.6);
     this.controls.update();
   }
 
@@ -385,8 +389,12 @@ export class SandboxScene {
       node.group.position.y = 0;
     }
     for (const link of this.links) {
-      link.mat.opacity = 0.28;
+      link.mat.opacity = 0.42;
       link.mat.color.setHex(COLORS.teal);
+      if (link.mat.emissive) {
+        link.mat.emissive.setHex(COLORS.teal);
+        link.mat.emissiveIntensity = 0.18;
+      }
     }
     this.packet.visible = false;
     this.packetTween = null;
@@ -422,8 +430,12 @@ export class SandboxScene {
     for (let i = 0; i < LINKS.length; i++) {
       const [a, b] = LINKS[i];
       if (a === id || b === id) {
-        this.links[i].mat.opacity = 0.75;
+        this.links[i].mat.opacity = 0.9;
         this.links[i].mat.color.setHex(color);
+        if (this.links[i].mat.emissive) {
+          this.links[i].mat.emissive.setHex(color);
+          this.links[i].mat.emissiveIntensity = 0.75;
+        }
       }
     }
   }
