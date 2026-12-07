@@ -3,9 +3,9 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 
 const COLORS = {
-  bg: 0x07110e,
-  floor: 0x0e1a16,
-  grid: 0x1f3730,
+  bg: 0x070908,
+  floor: 0x0c100e,
+  grid: 0x1a2420,
   teal: 0x3dd6c6,
   amber: 0xf0b429,
   rose: 0xff6b6b,
@@ -97,7 +97,7 @@ export class SandboxScene {
     this.container.appendChild(this.labelRenderer.domElement);
 
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.Fog(COLORS.bg, 18, 42);
+    this.scene.fog = new THREE.Fog(COLORS.bg, 16, 38);
 
     this.camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
     this.camera.position.set(12.4, 10.6, 13.8);

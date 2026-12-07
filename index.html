@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bound Sandbox 3D Simulation · MedMx Labs</title>
-  <meta name="description" content="3D interactive simulation of Bound's testing sandbox: agent, MCP proxy, layered engine, step-up, and fake PSP." />
-  <meta name="theme-color" content="#07110e" />
+  <title>Bound Sandbox · MedMx Labs</title>
+  <meta name="description" content="Interactive 3D simulation of Bound's testing sandbox." />
+  <meta name="theme-color" content="#090b0a" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=6" />
   <script type="importmap">
   {
     "imports": {
@@ -24,58 +24,78 @@
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
-        <div>
-          <p class="brand-name">BOUND</p>
-          <p class="brand-sub">sandbox · 3d simulation</p>
-        </div>
+        <span class="brand-name">BOUND</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-sub">Sandbox simulation</span>
       </div>
-      <p class="tagline">Drag canvas to orbit · scroll to zoom</p>
       <div class="topbar-meta">
-        <span class="pill" id="envPill">environment=sandbox</span>
-        <span class="pill muted" id="clockPill">clock frozen</span>
-        <span class="pill muted" id="fpsPill">— fps</span>
+        <span class="pill live" id="envPill">sandbox</span>
+        <span class="pill" id="clockPill">clock frozen</span>
+        <span class="pill" id="fpsPill">— fps</span>
       </div>
     </header>
 
-    <aside class="sidebar" aria-label="Scenario controls">
-      <p class="eyebrow">MedMx Labs</p>
-      <h1>Watch the sandbox decide</h1>
-      <p class="lede">Packets travel agent → proxy → engine → step-up / fake PSP.</p>
-
-      <label class="field">
-        <span>Scenario</span>
-        <select id="scenarioSelect"></select>
-      </label>
-      <label class="field">
-        <span>Speed</span>
-        <input type="range" id="speedRange" min="0.5" max="2.5" step="0.25" value="1" />
-      </label>
-
-      <div class="hero-actions">
-        <button type="button" class="btn primary" id="runBtn">Run scenario</button>
-        <button type="button" class="btn ghost" id="stepBtn">Step</button>
-        <button type="button" class="btn ghost" id="resetBtn">Reset</button>
-        <button type="button" class="btn ghost" id="camBtn" aria-label="Reset camera">Camera</button>
+    <aside class="rail" aria-label="Controls">
+      <div class="rail-block">
+        <p class="kicker">MedMx Labs</p>
+        <h1>How the sandbox decides</h1>
+        <p class="lede">Run a case and watch the packet move through agent, proxy, engine, step-up, and fake PSP.</p>
       </div>
 
-      <div class="stats" aria-live="polite">
-        <div><span class="stat-label">Verdict</span><strong id="verdictStat">—</strong></div>
-        <div><span class="stat-label">PSP</span><strong id="pspStat" class="tabular">0</strong></div>
-        <div><span class="stat-label">Gate</span><strong id="gateStat">SANDBOX</strong></div>
+      <div class="rail-block">
+        <label class="field">
+          <span class="field-label">Scenario</span>
+          <select id="scenarioSelect"></select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Speed <em id="speedValue">1.0×</em></span>
+          <input type="range" id="speedRange" min="0.5" max="2.5" step="0.25" value="1" />
+        </label>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="runBtn">Run</button>
+          <button type="button" class="btn" id="stepBtn">Step</button>
+          <button type="button" class="btn" id="resetBtn">Reset</button>
+          <button type="button" class="btn" id="camBtn" title="Reset camera" aria-label="Reset camera">Cam</button>
+        </div>
       </div>
 
-      <div class="brief" id="brief"></div>
-      <div class="layers" id="layers" aria-label="Engine layers"></div>
-      <p class="case" id="caseId">—</p>
+      <div class="rail-block metrics" aria-live="polite">
+        <div class="metric">
+          <span>Verdict</span>
+          <strong id="verdictStat">—</strong>
+        </div>
+        <div class="metric">
+          <span>PSP</span>
+          <strong id="pspStat" class="tabular">0</strong>
+        </div>
+        <div class="metric">
+          <span>Gate</span>
+          <strong id="gateStat">SANDBOX</strong>
+        </div>
+      </div>
+
+      <div class="rail-block brief-wrap">
+        <div class="brief-head">
+          <span class="field-label">Brief</span>
+          <code id="caseId">—</code>
+        </div>
+        <div class="brief" id="brief"></div>
+        <div class="layers" id="layers" aria-label="Engine layers"></div>
+      </div>
     </aside>
 
     <main class="stage" aria-label="3D sandbox stage">
-      <div id="viewport"></div>
-      <div id="tooltip" class="tooltip" hidden></div>
+      <div class="stage-frame">
+        <div class="stage-hint">Drag to orbit · scroll to zoom</div>
+        <div id="viewport"></div>
+        <div id="tooltip" class="tooltip" hidden></div>
+      </div>
     </main>
 
-    <section class="stream" aria-label="Event stream">
-      <div class="panel-head">
+    <section class="console" aria-label="Event stream">
+      <div class="console-head">
         <h2>Event stream</h2>
         <span id="logCount">0 events</span>
       </div>
@@ -83,7 +103,7 @@
     </section>
   </div>
 
-  <script type="module" src="scene3d.js?v=5"></script>
-  <script type="module" src="app.js?v=5"></script>
+  <script type="module" src="scene3d.js?v=6"></script>
+  <script type="module" src="app.js?v=6"></script>
 </body>
 </html>

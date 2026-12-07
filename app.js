@@ -133,6 +133,7 @@ const els = {
   psp: document.getElementById("pspStat"),
   gate: document.getElementById("gateStat"),
   clockPill: document.getElementById("clockPill"),
+  speedValue: document.getElementById("speedValue"),
 };
 
 const state = {
@@ -177,6 +178,7 @@ function renderBrief(sc) {
   }).join("");
   els.gate.textContent = sc.gate;
   els.verdict.textContent = "—";
+  els.verdict.style.color = "";
   els.psp.textContent = "0";
 }
 
@@ -198,6 +200,7 @@ function resetLog() {
   state.stepIndex = -1;
   state.lastNode = null;
   els.verdict.textContent = "—";
+  els.verdict.style.color = "";
   els.psp.textContent = "0";
   scene()?.clearActive();
 }
@@ -216,12 +219,15 @@ async function playStep(step, index, sc) {
   if (index === sc.steps.length - 1) {
     els.verdict.textContent = sc.verdict;
     els.psp.textContent = String(sc.psp);
-    els.clockPill.textContent = sc.id === "CHAOS-DB" ? "faults armed" : "clock frozen";
-    s?.flashVerdict(sc.verdict.includes("DENY") || sc.verdict === "REJECTED" || sc.verdict === "FAIL-CLOSED"
-      ? sc.verdict
+    const denyish =
+      sc.verdict.includes("DENY") || sc.verdict === "REJECTED" || sc.verdict === "FAIL-CLOSED";
+    els.verdict.style.color = denyish
+      ? "var(--bad)"
       : sc.verdict.includes("STEP")
-        ? "STEP_UP"
-        : "ALLOW");
+        ? "var(--warn)"
+        : "var(--ok)";
+    els.clockPill.textContent = sc.id === "CHAOS-DB" ? "faults armed" : "clock frozen";
+    s?.flashVerdict(denyish ? sc.verdict : sc.verdict.includes("STEP") ? "STEP_UP" : "ALLOW");
   }
 }
 
@@ -265,9 +271,16 @@ function populateSelect() {
     .join("");
 }
 
+function syncSpeedLabel() {
+  if (els.speedValue) els.speedValue.textContent = `${Number(els.speed.value).toFixed(1)}×`;
+}
+
 bootScene();
 populateSelect();
 renderBrief(currentScenario());
+syncSpeedLabel();
+
+els.speed.addEventListener("input", syncSpeedLabel);
 
 els.select.addEventListener("change", () => {
   state.abort = true;
