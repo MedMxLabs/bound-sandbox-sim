@@ -1,98 +1,52 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bound · Sandbox Demo</title>
-  <meta name="description" content="Investor demo: Bound testing sandbox - agent payments checked before money moves. No live rail." />
-  <meta name="theme-color" content="#0a0c0b" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=10" />
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-    }
-  }
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bound · 3D simulation · MedMx Labs</title>
+<link rel="icon" href="assets/medmx-logo-transparent.png">
+<link rel="stylesheet" href="src/style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/jsm/" } }
+</script>
 </head>
 <body>
-  <div id="viewport" aria-label="Bound sandbox 3D stage"></div>
-  <div class="veil" aria-hidden="true"></div>
+<canvas id="gl"></canvas>
 
-  <div class="shell">
-    <header class="nav">
-      <div class="nav-brand">
-        <span class="mark" aria-hidden="true"></span>
-        <div>
-          <p class="logo">BOUND</p>
-          <p class="logo-sub">Intent integrity for AI-agent payments</p>
-        </div>
-      </div>
-      <div class="nav-right">
-        <span class="chip ok">Test mode · no live money</span>
-        <span class="chip" id="fpsPill">— fps</span>
-      </div>
-    </header>
-
-    <section class="intro">
-      <p class="eyebrow">MedMx Labs · client & investor demo</p>
-      <h1>Watch Bound decide before money moves</h1>
-      <p class="sub">
-        An AI agent tries to pay. Bound’s sandbox checks the human-signed intent and returns
-        <em>ALLOW</em>, <em>STEP_UP</em>, or <em>DENY</em> - with a fake PSP, never a live rail.
-      </p>
-    </section>
-
-    <aside class="panel control" aria-label="Demo controls">
-      <p class="panel-label">Pick a demo case</p>
-      <div class="cases" id="caseList" role="listbox" aria-label="Scenarios"></div>
-
-      <div class="run-row">
-        <button type="button" class="run" id="runBtn">Play simulation</button>
-        <button type="button" class="ghost" id="stepBtn">Step</button>
-        <button type="button" class="ghost" id="resetBtn">Reset</button>
-      </div>
-
-      <label class="speed">
-        <span>Speed <strong id="speedValue">1.0×</strong></span>
-        <input type="range" id="speedRange" min="0.5" max="2.5" step="0.25" value="1" />
-      </label>
-    </aside>
-
-    <aside class="panel readout" aria-live="polite">
-      <p class="panel-label">Live result</p>
-      <p class="verdict" id="verdictStat">Ready</p>
-      <dl class="meta">
-        <div><dt>Case</dt><dd id="caseId">—</dd></div>
-        <div><dt>Expected</dt><dd id="expectedStat">—</dd></div>
-        <div><dt>PSP calls</dt><dd id="pspStat">0</dd></div>
-        <div><dt>Gate ceiling</dt><dd id="gateStat">SANDBOX</dd></div>
-      </dl>
-      <p class="summary" id="briefText">Select a case and press Play.</p>
-      <div class="layers" id="layers"></div>
-    </aside>
-
-    <footer class="ticker">
-      <div class="ticker-head">
-        <span>Activity</span>
-        <span id="logCount">0</span>
-        <button type="button" class="ghost tiny" id="camBtn">Reset camera</button>
-      </div>
-      <ol class="log" id="eventLog"></ol>
-      <p class="trust">
-        Fake Razorpay only · <code>bnd_test_</code> keys · sandbox never marks FULL · environment=sandbox
-      </p>
-    </footer>
+<header class="top">
+  <div class="brand">
+    <img src="assets/medmx-logo-transparent.png" alt="MedMx Labs">
+    <div>
+      <div class="eyebrow">MedMx Labs · intent integrity</div>
+      <div class="title">Bound, inside the seal</div>
+    </div>
   </div>
+  <div class="scenes" id="scenes"></div>
+</header>
 
-  <div id="tooltip" class="tooltip" hidden></div>
-  <select id="scenarioSelect" hidden aria-hidden="true"></select>
+<aside class="trace" id="trace">
+  <div class="trace-head"><span>Rule trace</span><span class="ms">every rule runs · under 50 ms</span></div>
+  <ol id="traceList"></ol>
+  <div class="outcome" id="outcome"><span class="k">Outcome</span><span class="v" id="outcomeV">—</span><span class="codes" id="outcomeCodes"></span></div>
+</aside>
 
-  <script type="module" src="scene3d.js?v=10"></script>
-  <script type="module" src="app.js?v=10"></script>
+<section class="caption" id="caption">
+  <div class="cap-row"><span class="cap-id" id="capId">BOUND</span><span class="cap-name" id="capName">—</span><span class="cap-res" id="capRes"></span></div>
+  <div class="cap-text" id="capText"></div>
+</section>
+
+<footer class="controls">
+  <button id="btnPlay" class="ctl" aria-label="Play or pause">❚❚</button>
+  <button id="btnReplay" class="ctl" aria-label="Replay">↺</button>
+  <button id="btnPrev" class="ctl mono" aria-label="Previous rule">◀ R</button>
+  <button id="btnNext" class="ctl mono" aria-label="Next rule">R ▶</button>
+  <div class="scrub">
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub timeline">
+    <div class="ticks" id="ticks"></div>
+  </div>
+  <button id="btnCam" class="ctl small" aria-label="Guided camera">Guided cam</button>
+</footer>
+
+<script type="module" src="src/main.js"></script>
 </body>
 </html>
